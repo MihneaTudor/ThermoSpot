@@ -1,4 +1,8 @@
 CREATE TABLE readings (
+  -- epoc time in seconds
+  -- read time in mls
+  -- 401 - too low temp - short circuit 
+  -- 402 - too high voltage
   run_id      BIGINT UNSIGNED NOT NULL,
   recorded_at DATETIME(6)     NOT NULL,
   received_at DATETIME(6)     NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
