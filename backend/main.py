@@ -11,11 +11,14 @@ from database import get_log, list_logs, update_log_notes
 from db_connection import get_connection
 from routers.auth import router as auth_router
 from routers.machines import router as machines_router
+from routers.reading import router as reading_router
 
 app = FastAPI()
 
 app.include_router(auth_router)
 app.include_router(machines_router)
+app.include_router(reading_router)
+
 
 app.add_middleware(
     CORSMiddleware,
