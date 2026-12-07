@@ -43,10 +43,12 @@ spec:
         - name: database
           image: IMAGE_PLACEHOLDER
           imagePullPolicy: Always
+
           ports:
             - name: mysql
               containerPort: 3306
               protocol: TCP
+
           env:
             - name: MYSQL_DATABASE
               valueFrom:
@@ -68,6 +70,7 @@ spec:
                 secretKeyRef:
                   name: thermospot-db-secret
                   key: MYSQL_ROOT_PASSWORD
+                  
           volumeMounts:
             - name: mysql-data
               mountPath: /var/lib/mysql
