@@ -1,5 +1,6 @@
 services:
     database:
+        image: ${ACR_LOGIN_SERVER}/thermospot-database:${IMAGE_TAG}
         build:
             context: ./database
         environment:
@@ -19,6 +20,7 @@ services:
             retries: 20
 
     backend:
+        image: ${ACR_LOGIN_SERVER}/thermospot-backend:${IMAGE_TAG}
         build:
             context: ./backend
         environment:
@@ -38,6 +40,7 @@ services:
         restart: unless-stopped
 
     frontend:
+        image: ${ACR_LOGIN_SERVER}/thermospot-frontend:${IMAGE_TAG}
         build:
             context: ./frontend
         environment:

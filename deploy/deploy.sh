@@ -32,7 +32,7 @@ done
 : "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}"
 : "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}"
 
-DATABASE_IMAGE=$(az acr show -n "$ACR_NAME" --query loginServer -o tsv)/thermospot-database:${IMAGE_TAG}
+
 DB_MANIFEST="${SCRIPT_DIR}/db-k8s.yaml"
 FRONT_MANIFEST="${SCRIPT_DIR}/front-k8s.yaml"
 BACK_MANIFEST="${SCRIPT_DIR}/back-k8s.yaml"
@@ -42,6 +42,7 @@ if [[ ! -f "$DB_MANIFEST" || ! -f "${REPO_ROOT}/database/Dockerfile" ]]; then
   echo "The Kubernetes DB_MANIFEST or database Dockerfile is missing." >&2
   exit 1
 fi
+
 
 az account set --subscription "$AZURE_SUBSCRIPTION_ID"
 az aks get-credentials \
@@ -69,17 +70,26 @@ if [[ -z "$DB_SECRET" ]]; then
   trap - EXIT
 fi
 
-echo "$DATABASE_IMAGE"
+export ACR_LOGIN_SERVER
+export IMAGE_TAG="${IMAGE_TAG}"
+ACR_LOGIN_SERVER="$(az acr show -n "$ACR_NAME" --query loginServer -o tsv)"
+
+DATABASE_IMAGE="${ACR_LOGIN_SERVER}/thermospot-database:${IMAGE_TAG}"
+BACKEND_IMAGE="${ACR_LOGIN_SERVER}/thermospot-backend:${IMAGE_TAG}"
+FRONTEND_IMAGE="${ACR_LOGIN_SERVER}/thermospot-frontend:${IMAGE_TAG}"
+
 az acr login --name "$ACR_NAME"
-# once we have the other images, compile them all with the docker-compose file and push them to ACR that way
-docker build \
-  --tag "$DATABASE_IMAGE" \
-  --file "${REPO_ROOT}/database/Dockerfile" \
-  "${REPO_ROOT}/database"
-docker push "$DATABASE_IMAGE"
+docker compose -f "${REPO_ROOT}/docker-compose.yml" build
+docker compose -f "${REPO_ROOT}/docker-compose.yml" push
+
 
 sed "s|IMAGE_PLACEHOLDER|${DATABASE_IMAGE}|g" "$DB_MANIFEST" |
   kubectl apply --namespace "$K8S_NAMESPACE" -f -
+sed "s|IMAGE_PLACEHOLDER|${BACKEND_IMAGE}|g" "$BACK_MANIFEST" |
+  kubectl apply --namespace "$K8S_NAMESPACE" -f -
+sed "s|IMAGE_PLACEHOLDER|${FRONTEND_IMAGE}|g" "$FRONT_MANIFEST" |
+  kubectl apply --namespace "$K8S_NAMESPACE" -f -
+
 kubectl rollout status statefulset/thermospot-database \
   --namespace "$K8S_NAMESPACE" \
   --timeout=300s
