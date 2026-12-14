@@ -2,8 +2,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 source "${SCRIPT_DIR}/00-env.sh"
+REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 ENV_FILE="${REPO_ROOT}/.env"
 
 if [[ ! -f "$ENV_FILE" ]]; then
@@ -20,9 +20,6 @@ for command in az docker kubectl; do
   fi
 done
 
-: "${AZURE_SUBSCRIPTION_ID:?Set AZURE_SUBSCRIPTION_ID in deploy/00-env.sh}"
-: "${RESOURCE_GROUP:?Set RESOURCE_GROUP in deploy/00-env.sh}"
-: "${AKS_CLUSTER_NAME:?Set AKS_CLUSTER_NAME in deploy/00-env.sh}"
 : "${ACR_NAME:?Set ACR_NAME in deploy/00-env.sh}"
 : "${IMAGE_TAG:?Set IMAGE_TAG in deploy/00-env.sh}"
 : "${K8S_NAMESPACE:?Set K8S_NAMESPACE in deploy/00-env.sh}"
@@ -38,17 +35,14 @@ FRONT_MANIFEST="${SCRIPT_DIR}/front-k8s.yaml"
 BACK_MANIFEST="${SCRIPT_DIR}/back-k8s.yaml"
 DB_SECRET_NAME="thermospot-db-secret"
 
+bash "${SCRIPT_DIR}/aks-common.sh"
+
+az aks start --resource-group "$RESOURCE_GROUP" --name "$AKS_CLUSTER_NAME"
+
 if [[ ! -f "$DB_MANIFEST" || ! -f "${REPO_ROOT}/database/Dockerfile" ]]; then
   echo "The Kubernetes DB_MANIFEST or database Dockerfile is missing." >&2
   exit 1
 fi
-
-
-az account set --subscription "$AZURE_SUBSCRIPTION_ID"
-az aks get-credentials \
-  --resource-group "$RESOURCE_GROUP" \
-  --name "$AKS_CLUSTER_NAME" \
-  --overwrite-existing
 
 kubectl create namespace "$K8S_NAMESPACE" \
   --dry-run=client -o yaml | kubectl apply -f -
