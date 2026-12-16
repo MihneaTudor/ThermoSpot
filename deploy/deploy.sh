@@ -30,9 +30,11 @@ done
 : "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}"
 
 
-DB_MANIFEST="${SCRIPT_DIR}/db-k8s.yaml"
-FRONT_MANIFEST="${SCRIPT_DIR}/front-k8s.yaml"
-BACK_MANIFEST="${SCRIPT_DIR}/back-k8s.yaml"
+K8S_DIR="${SCRIPT_DIR}/k8s"
+DB_MANIFEST="${K8S_DIR}/db-k8s.yaml"
+FRONT_MANIFEST="${K8S_DIR}/front-k8s.yaml"
+BACK_MANIFEST="${K8S_DIR}/back-k8s.yaml"
+GATEWAY_MANIFEST="${K8S_DIR}/gateway-k8s.yaml"
 DB_SECRET_NAME="thermospot-db-secret"
 
 bash "${SCRIPT_DIR}/aks-common.sh"
@@ -77,12 +79,14 @@ docker compose -f "${REPO_ROOT}/docker-compose.yml" build
 docker compose -f "${REPO_ROOT}/docker-compose.yml" push
 
 
+
 sed "s|IMAGE_PLACEHOLDER|${DATABASE_IMAGE}|g" "$DB_MANIFEST" |
   kubectl apply --namespace "$K8S_NAMESPACE" -f -
 sed "s|IMAGE_PLACEHOLDER|${BACKEND_IMAGE}|g" "$BACK_MANIFEST" |
   kubectl apply --namespace "$K8S_NAMESPACE" -f -
 sed "s|IMAGE_PLACEHOLDER|${FRONTEND_IMAGE}|g" "$FRONT_MANIFEST" |
   kubectl apply --namespace "$K8S_NAMESPACE" -f -
+kubectl apply --namespace "$K8S_NAMESPACE" -f "$GATEWAY_MANIFEST"
 
 kubectl rollout status statefulset/thermospot-database \
   --namespace "$K8S_NAMESPACE" \
