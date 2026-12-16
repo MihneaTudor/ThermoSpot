@@ -43,6 +43,7 @@ services:
         image: ${ACR_LOGIN_SERVER}/thermospot-frontend:${IMAGE_TAG}
         build:
             context: ./frontend
+            target: development
         environment:
             VITE_API_URL: http://localhost:8000
         volumes:

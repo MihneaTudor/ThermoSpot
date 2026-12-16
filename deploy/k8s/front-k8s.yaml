@@ -9,7 +9,7 @@ spec:
   ports:
     - name: http
       port: 80
-      targetPort: 5173
+      targetPort: 80
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -31,7 +31,7 @@ spec:
         imagePullPolicy: Always
 
         ports:
-        - containerPort: 5173
+        - containerPort: 80
 
         resources:
             requests:
