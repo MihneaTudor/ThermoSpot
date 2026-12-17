@@ -5,6 +5,7 @@ CREATE TABLE readings (
   -- 402 - too high voltage
   run_id      BIGINT UNSIGNED NOT NULL,
   recorded_at DATETIME(6)     NOT NULL,
+  read_time_ms BIGINT UNSIGNED NULL,
   received_at DATETIME(6)     NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   seq_no      INT UNSIGNED    NULL,
   is_suspect  TINYINT(1)      NOT NULL DEFAULT 0,  -- 1 = flagged as bad data
