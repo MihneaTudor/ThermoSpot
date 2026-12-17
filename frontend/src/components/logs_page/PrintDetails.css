@@ -109,6 +109,8 @@
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
+.print-details__io-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
 .print-details__io-button svg {
   font-size: 0.8rem;
 }

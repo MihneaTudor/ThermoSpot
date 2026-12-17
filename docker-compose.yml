@@ -27,7 +27,7 @@ services:
             MYSQL_DATABASE: ${MYSQL_DATABASE}
             MYSQL_USER: ${MYSQL_USER}
             MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-            DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-company@example.com}
+            SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is not set in .env}
         volumes:
             - ./backend:/app
         ports:

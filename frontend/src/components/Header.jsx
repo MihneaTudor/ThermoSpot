@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import logo from '../assets/logo.png'
-import dashboardContent from '../data/dashboardContent.json'
 import './Header.css'
 
-function Header({ onOpenDeviceDetails, onGoDashboard, onOpenLogs }) {
-    const [showTooltip, setShowTooltip] = useState(false)
-    const { header, welcome } = dashboardContent
+function Header({ user, onOpenDeviceDetails, onGoDashboard, onOpenLogs, onLogout }) {
+    const [showMenu, setShowMenu] = useState(false)
+
+    const displayName = user?.display_name ?? ''
+    const initial = displayName.trim().charAt(0).toUpperCase() || 'U'
 
     return (
         <header className='header'>
@@ -15,21 +16,33 @@ function Header({ onOpenDeviceDetails, onGoDashboard, onOpenLogs }) {
 
             <nav className='header-nav'>
                 <button type='button' className='header-nav__device' onClick={onGoDashboard}>
-                    {header.nav[0].label}
+                    Dashboard
                 </button>
                 <button type='button' className='header-nav__device' onClick={onOpenDeviceDetails}>
-                    {header.nav[1].label}
+                    Device
                 </button>
                 <button type='button' className='header-nav__device' onClick={() => onOpenLogs && onOpenLogs()}>
-                    {header.nav[2].label}
+                    Logs
                 </button>
             </nav>
 
-            <div className='header-user'
-                onMouseEnter={() => setShowTooltip(true)}
-                onMouseLeave={() => setShowTooltip(false)}
-            ><div className='user-avatar'>U</div>
-            {showTooltip && ( <div className='user-tooltip'>{welcome.loggedInAs}</div>)}
+            <div
+                className='header-user'
+                onMouseEnter={() => setShowMenu(true)}
+                onMouseLeave={() => setShowMenu(false)}
+            >
+                <div className='user-avatar' onClick={() => setShowMenu((open) => !open)}>
+                    {initial}
+                </div>
+                {showMenu && user && (
+                    <div className='user-tooltip'>
+                        <div className='user-tooltip__name'>{user.display_name}</div>
+                        <div className='user-tooltip__email'>{user.email}</div>
+                        <button type='button' className='user-tooltip__logout' onClick={() => onLogout && onLogout()}>
+                            Log out
+                        </button>
+                    </div>
+                )}
             </div>
         </header>
     )
