@@ -3,6 +3,8 @@
 .vscode/c_cpp_properties.json
 .env
 .env.*
+deploy/tls/*.key
+deploy/tls/*.crt
 !.env.example
 todo.txt
 node_modules/
