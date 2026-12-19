@@ -1,5 +1,5 @@
-INSERT INTO users (email, display_name, password_hash) -- password is zembojimmylover
-VALUES ('company@example.com', 'Big Company', '$argon2id$v=19$m=65536,t=3,p=4$ZfgPJiAtj4e4bRst+mwL9A$LoflRecRAeK343MojBquO3ECVg4G3ZJHp4pm2PNo9MY');
+INSERT INTO users (email, display_name, password_hash) -- password is securepassword
+VALUES ('company@example.com', 'Big Company', '$argon2id$v=19$m=65536,t=3,p=4$iw4MJxsXnHhIMFl2jUaq2A$RkBO7IqBb2WgCvcJ0mXz1cFa17p55QwLWUJUC81gvKU');
 
 INSERT INTO machines (user_id, name)
 VALUES (
