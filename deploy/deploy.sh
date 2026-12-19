@@ -33,6 +33,7 @@ done
 : "${TLS_CERT_FILE:?Set TLS_CERT_FILE in .env}"
 : "${TLS_KEY_FILE:?Set TLS_KEY_FILE in .env}"
 : "${GATEWAY_SECRET:?Set GATEWAY_SECRET in .env}"
+: "${SECRET_KEY:?Set SECRET_KEY in .env; generate it with: openssl rand -hex 32}"
 
 
 K8S_DIR="${SCRIPT_DIR}/k8s"
@@ -44,6 +45,7 @@ GATEWAY_MANIFEST="${K8S_DIR}/gateway-k8s.yaml"
 DB_SECRET_NAME="thermospot-db-secret"
 GATEWAY_SECRET_NAME="thermospot-gateway-secret"
 TLS_SECRET_NAME="thermospot-tls"
+BACKEND_SECRET_NAME="thermospot-backend-secret"
 
 az account set --subscription "$AZURE_SUBSCRIPTION_ID"
 AKS_POWER_STATE=$(az aks show \
@@ -72,6 +74,17 @@ fi
 
 kubectl create namespace "$K8S_NAMESPACE" \
   --dry-run=client -o yaml | kubectl apply -f -
+
+BACKEND_SECRET_ENV_FILE="$(mktemp)"
+trap 'rm -f "$BACKEND_SECRET_ENV_FILE"' EXIT
+printf 'SECRET_KEY=%s\n' "$SECRET_KEY" > "$BACKEND_SECRET_ENV_FILE"
+kubectl create secret generic "$BACKEND_SECRET_NAME" \
+  --namespace "$K8S_NAMESPACE" \
+  --from-env-file="$BACKEND_SECRET_ENV_FILE" \
+  --dry-run=client -o yaml |
+  kubectl apply -f -
+rm -f "$BACKEND_SECRET_ENV_FILE"
+trap - EXIT
 
 DB_SECRET=$(kubectl get secret "$DB_SECRET_NAME" \
   --namespace "$K8S_NAMESPACE" --ignore-not-found -o name)
@@ -149,6 +162,11 @@ sed "s|IMAGE_PLACEHOLDER|${FRONTEND_IMAGE}|g" "$FRONT_MANIFEST" |
   kubectl apply --namespace "$K8S_NAMESPACE" -f -
 kubectl apply --namespace "$K8S_NAMESPACE" -f "$GATEWAY_MANIFEST"
 
+kubectl rollout restart deployment/thermospot-backend \
+  --namespace "$K8S_NAMESPACE"
+kubectl rollout status deployment/thermospot-backend \
+  --namespace "$K8S_NAMESPACE" \
+  --timeout=300s
 kubectl rollout restart deployment/thermospot-frontend \
   --namespace "$K8S_NAMESPACE"
 kubectl rollout status deployment/thermospot-frontend \

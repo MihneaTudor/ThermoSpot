@@ -1,5 +1,5 @@
-INSERT INTO users (email, display_name)
-VALUES ('company@example.com', 'Big Company');
+INSERT INTO users (email, display_name, password_hash) -- password is zembojimmylover
+VALUES ('company@example.com', 'Big Company', '$argon2id$v=19$m=65536,t=3,p=4$ZfgPJiAtj4e4bRst+mwL9A$LoflRecRAeK343MojBquO3ECVg4G3ZJHp4pm2PNo9MY');
 
 INSERT INTO machines (user_id, name)
 VALUES (
@@ -26,7 +26,7 @@ VALUES (
   'Test Run 1',
   (SELECT id FROM run_series WHERE user_id = (SELECT id FROM users WHERE email = 'company@example.com')
    AND name = 'Test Series 1'),
-  NOW(), NULL, 'running'
+  '2026-12-14 12:13:11.000000', '2026-12-14 14:53:06.000000', 'completed'
 );
 
 INSERT INTO readings (run_id, recorded_at, read_time_ms, received_at, seq_no, is_suspect, m_00, m_01, m_02, m_03, m_04, m_05, m_06, m_07, m_10, m_11, m_12, m_13, m_14, m_15, m_16, m_17, m_20, m_21, m_22, m_23, m_24, m_25, m_26, m_27, m_30, m_31, m_32, m_33, m_34, m_35, m_36, m_37, m_40, m_41, m_42, m_43, m_44, m_45, m_46, m_47, m_50, m_51, m_52, m_53, m_54, m_55, m_56, m_57, m_60, m_61, m_62, m_63, m_64, m_65, m_66, m_67, m_70, m_71, m_72, m_73, m_74, m_75, m_76, m_77)

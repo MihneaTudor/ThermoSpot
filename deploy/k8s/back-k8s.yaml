@@ -68,6 +68,11 @@ spec:
               secretKeyRef:
                 name: thermospot-db-secret
                 key: MYSQL_DATABASE
+          - name: SECRET_KEY
+            valueFrom:
+              secretKeyRef:
+                name: thermospot-backend-secret
+                key: SECRET_KEY
 
         resources:
             requests:
