@@ -2,16 +2,17 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-source "${SCRIPT_DIR}/00-env.sh"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 ENV_FILE="${REPO_ROOT}/.env"
 
 if [[ ! -f "$ENV_FILE" ]]; then
-  echo "Environment file not found, please make your own by copying the .env.example file." >&2
+  echo "Environment file not found. Copy .env_example to .env and set its values." >&2
   exit 1
 fi
 
+set -a
 source "$ENV_FILE"
+set +a
 
 for command in az docker kubectl; do
   if ! command -v "$command" >/dev/null 2>&1; then
@@ -20,10 +21,10 @@ for command in az docker kubectl; do
   fi
 done
 
-: "${ACR_NAME:?Set ACR_NAME in deploy/00-env.sh}"
-: "${IMAGE_TAG:?Set IMAGE_TAG in deploy/00-env.sh}"
-: "${K8S_NAMESPACE:?Set K8S_NAMESPACE in deploy/00-env.sh}"
-: "${AZURE_SUBSCRIPTION_ID:?Set AZURE_SUBSCRIPTION_ID in deploy/00-env.sh}"
+: "${ACR_NAME:?Set ACR_NAME in .env}"
+: "${IMAGE_TAG:?Set IMAGE_TAG in .env}"
+: "${K8S_NAMESPACE:?Set K8S_NAMESPACE in .env}"
+: "${AZURE_SUBSCRIPTION_ID:?Set AZURE_SUBSCRIPTION_ID in .env}"
 
 : "${MYSQL_DATABASE:?Set MYSQL_DATABASE in .env}"
 : "${MYSQL_USER:?Set MYSQL_USER in .env}"
